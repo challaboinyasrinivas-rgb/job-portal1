@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="icon" href="data:,">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JobConnect | Find Your Dream Job</title>
+    <style>
+        /* General Styles */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            /* Fixed: Added 'linear-gradient' keyword */
+            background: linear-gradient(45deg, #ee0979, #ff6a00);
+            background-attachment: fixed; /* Keeps background still while scrolling */
+            color: #333;
+        }
+
+        /* Navigation Bar */
+        nav {
+            background-color: #2d3436;
+            padding: 1rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        nav h1 {
+            color: #00cec9;
+            margin: 0;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            margin: 0;
+            padding: 0;
+            align-items: center;
+        }
+
+        nav ul li {
+            margin-left: 15px;
+        }
+
+        /* User Counter Style */
+        .user-count-badge {
+            background: #444;
+            color: #00cec9;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            border: 1px solid #00cec9;
+            cursor: pointer;
+        }
+
+        .nav-btn {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 8px 18px;
+            border-radius: 5px;
+            background-color: #444;
+            transition: 0.3s;
+            display: inline-block;
+            border: none;
+            cursor: pointer;
+        }
+
+        .nav-btn:hover {
+            background-color: #00cec9;
+            color: #2d3436;
+        }
+
+        /* Admin Panel Style */
+        #adminPanel {
+            display: none;
+            background: #dfe6e9;
+            padding: 20px;
+            margin: 20px auto;
+            max-width: 1000px;
+            border-radius: 8px;
+            border-left: 5px solid #00cec9;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), 
+                        url('https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            padding: 80px 20px;
+            text-align: center;
+        }
+
+        .hero h2 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+        }
+
+        .search-container {
+            margin-top: 30px;
+        }
+
+        .search-container input {
+            padding: 15px;
+            width: 350px;
+            border: none;
+            border-radius: 5px 0 0 5px;
+            outline: none;
+            font-size: 1rem;
+        }
+
+        .search-container button {
+            padding: 15px 30px;
+            background-color: #00cec9;
+            border: none;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 0 5px 5px 0;
+            transition: 0.2s;
+            font-size: 1rem;
+        }
+
+        /* Browse Categories Section */
+        #browseSection {
+            display: none;
+            background: white;
+            padding: 20px;
+            margin-top: -20px;
+            border-bottom: 2px solid #00cec9;
+            text-align: center;
+        }
+
+        .category-tag {
+            display: inline-block;
+            padding: 10px 20px;
+            margin: 5px;
+            background: #f1f2f6;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: 0.3s;
+            font-weight: 500;
+        }
+
+        .category-tag:hover {
+            background: #00cec9;
+            color: white;
+        }
+
+        /* Job Listings Section */
+        .container {
+            max-width: 1000px;
+            margin: 50px auto;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(5px);
+            border-radius: 15px;
+        }
+
+        .job-card {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: 0.3s;
+            border-left: 4px solid transparent;
+        }
+
+        .job-card:hover {
+            transform: scale(1.01);
+            border-left: 4px solid #00cec9;
+        }
+
+        .job-info h3 { margin: 0; color: #2d3436; font-size: 1.25rem; }
+        .job-info p { margin: 5px 0; color: #636e72; }
+
+        .apply-btn {
+            background-color: #0984e3;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            border: none;
+            font-weight: bold;
+        }
+
+        /* Modal specific styles */
+        .modal-overlay {
+            display: none; 
+            position: fixed; 
+            top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(0,0,0,0.8); 
+            z-index: 9999; 
+            align-items: center; justify-content: center;
+        }
+
+        .modal-content {
+            background: white; padding: 30px; border-radius: 10px; 
+            width: 90%; max-width: 700px; position: relative;
+            max-height: 85vh; overflow-y: auto;
+        }
+
+        .company-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .company-item {
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .company-item:hover {
+            background-color: #e3fdfd;
+            border-color: #00cec9;
+        }
+
+        .submit-btn {
+            width: 100%; background: #0984e3; color: white; 
+            border: none; padding: 12px; border-radius: 5px; 
+            cursor: pointer; font-weight: bold; margin-top: 10px;
+        }
+
+        .switch-link { color: #0984e3; cursor: pointer; font-weight: bold; }
+        #noResults { text-align: center; color: #ffffff; display: none; padding: 20px; }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <h1 onclick="goHome()">JobConnect</h1>
+        <ul>
+            <li class="user-count-badge" onclick="toggleAdminPanel()">Members: <span id="memberCount">1,240</span></li>
+            <li><button onclick="goHome()" class="nav-btn">Home</button></li>
+            <li><button onclick="toggleBrowse()" class="nav-btn" id="browseBtn">Browse</button></li>
+            <li><button onclick="openModal('companyModal')" class="nav-btn">Companies</button></li>
+            <li><button onclick="openModal('loginModal')" class="nav-btn">Login</button></li>
+        </ul>
+    </nav>
+
+    <section id="adminPanel">
+        <h3>Admin: Registered User Emails</h3>
+        <ul id="emailList" style="background: white; padding: 15px; border-radius: 5px; max-height: 150px; overflow-y: auto;">
+            <li style="color: #636e72; font-style: italic;">No new registrations yet.</li>
+        </ul>
+        <button onclick="clearDatabase()" style="margin-top: 10px; color: #ff7675; border: none; background: none; cursor: pointer; text-decoration: underline;">Clear Data</button>
+    </section>
+
+    <header class="hero">
+        <h2>Your Next Career Move Starts Here</h2>
+        <p>Discover 5,000+ opportunities from top-rated companies worldwide.</p>
+        <div class="search-container">
+            <input type="text" id="jobSearchInput" placeholder="Job title, keywords, or company">
+            <button id="searchBtn">Search Jobs</button>
+        </div>
+    </header>
+
+    <section id="browseSection">
+        <h4 style="margin-bottom: 15px;">Filter by Department:</h4>
+        <div class="category-tag" onclick="filterByCategory('Developer')">Development</div>
+        <div class="category-tag" onclick="filterByCategory('Designer')">Design</div>
+        <div class="category-tag" onclick="filterByCategory('Scientist')">Data Science</div>
+        <div class="category-tag" onclick="filterByCategory('Marketing')">Marketing</div>
+        <div class="category-tag" onclick="filterByCategory('Cyber')">Cyber Security</div>
+        <div class="category-tag" onclick="filterByCategory('Manager')">Management</div>
+        <div class="category-tag" onclick="goHome()">View All</div>
+    </section>
+
+    <main class="container">
+        <h2 id="sectionTitle" style="text-align: center; margin-bottom: 40px; color: white; text-shadow: 1px 1px 4px rgba(0,0,0,0.5);">Featured Opportunities</h2>
+        <div id="jobListings">
+            <div class="job-card" data-category="Developer">
+                <div class="job-info">
+                    <h3>Senior Frontend Developer</h3>
+                    <p>TechNova Solutions • Remote • $120k - $150k</p>
+                </div>
+                <button class="apply-btn" data-job-id="FE-001" data-job-title="Senior Frontend Developer">Apply</button>
+            </div>
+            
+            <div class="job-card" data-category="Developer">
+                <div class="job-info">
+                    <h3>Software Engineer</h3>
+                    <p>TCS • Mumbai, IN • $60k - $80k</p>
+                </div>
+                <button class="apply-btn" data-job-id="TCS-01" data-job-title="Software Engineer">Apply</button>
+            </div>
+
+            <div class="job-card" data-category="Developer">
+                <div class="job-info">
+                    <h3>Backend Engineer (Python)</h3>
+                    <p>Google • Bangalore, IN • $150k - $200k</p>
+                </div>
+                <button class="apply-btn" data-job-id="GOOG-09" data-job-title="Backend Engineer">Apply</button>
+            </div>
+
+            <div class="job-card" data-category="Marketing">
+                <div class="job-info">
+                    <h3>Digital Marketing Manager</h3>
+                    <p>GrowthStream Agency • London, UK • $70k - $95k</p>
+                </div>
+                <button class="apply-btn" data-job-id="MKT-001" data-job-title="Digital Marketing Manager">Apply</button>
+            </div>
+
+            <div class="job-card" data-category="Marketing">
+                <div class="job-info">
+                    <h3>Social Media Lead</h3>
+                    <p>Meta • Menlo Park, CA • $130k - $160k</p>
+                </div>
+                <button class="apply-btn" data-job-id="META-04" data-job-title="Social Media Lead">Apply</button>
+            </div>
+
+            <div class="job-card" data-category="Manager">
+                <div class="job-info">
+                    <h3>Strategy Consultant</h3>
+                    <p>Deloitte • New York, NY • $110k - $140k</p>
+                </div>
+                <button class="apply-btn" data-job-id="DEL-03" data-job-title="Strategy Consultant">Apply</button>
+            </div>
+
+            <div class="job-card" data-category="Manager">
+                <div class="job-info">
+                    <h3>Product Manager</h3>
+                    <p>Microsoft • Redmond, WA • $140k - $180k</p>
+                </div>
+                <button class="apply-btn" data-job-id="MS-102" data-job-title="Product Manager">Apply</button>
+            </div>
+
+            <div class="job-card" data-category="Scientist">
+                <div class="job-info">
+                    <h3>Data Scientist</h3>
+                    <p>DataCrunch Analytics • Hybrid • $130k - $160k</p>
+                </div>
+                <button class="apply-btn" data-job-id="DS-003" data-job-title="Data Scientist">Apply</button>
+            </div>
+
+            <div class="job-card" data-category="Scientist">
+                <div class="job-info">
+                    <h3>AI/ML Researcher</h3>
+                    <p>NVIDIA • Santa Clara, CA • $170k - $220k</p>
+                </div>
+                <button class="apply-btn" data-job-id="NV-88" data-job-title="AI/ML Researcher">Apply</button>
+            </div>
+
+            <div class="job-card" data-category="Cyber">
+                <div class="job-info">
+                    <h3>Ethical Hacker</h3>
+                    <p>CyberShield Defense • Remote • $130k - $170k</p>
+                </div>
+                <button class="apply-btn" data-job-id="SEC-009" data-job-title="Ethical Hacker">Apply</button>
+            </div>
+        </div>
+
+        <div id="noResults">
+            <h3>No jobs found matching your search.</h3>
+            <button onclick="goHome()" style="background:none; border:none; color:#00cec9; cursor:pointer; text-decoration:underline; font-size:1.1rem;">Reset all filters</button>
+        </div>
+    </main>
+
+    <div id="companyModal" class="modal-overlay">
+        <div class="modal-content">
+            <h3 style="margin-top:0; border-bottom: 2px solid #eee; padding-bottom:10px;">Partner Companies</h3>
+            <div class="company-grid">
+                <div class="company-item" onclick="filterByCompany('Google')">
+                    <strong>Google</strong>
+                    <div style="font-size: 0.8rem; color: #636e72; margin-top:5px;">850+ Openings</div>
+                </div>
+                <div class="company-item" onclick="filterByCompany('Microsoft')">
+                    <strong>Microsoft</strong>
+                    <div style="font-size: 0.8rem; color: #636e72; margin-top:5px;">620+ Openings</div>
+                </div>
+                <div class="company-item" onclick="filterByCompany('TCS')">
+                    <strong>TCS</strong>
+                    <div style="font-size: 0.8rem; color: #636e72; margin-top:5px;">450+ Openings</div>
+                </div>
+                <div class="company-item" onclick="filterByCompany('Meta')">
+                    <strong>Meta</strong>
+                    <div style="font-size: 0.8rem; color: #636e72; margin-top:5px;">120+ Openings</div>
+                </div>
+                <div class="company-item" onclick="filterByCompany('NVIDIA')">
+                    <strong>NVIDIA</strong>
+                    <div style="font-size: 0.8rem; color: #636e72; margin-top:5px;">95+ Openings</div>
+                </div>
+                <div class="company-item" onclick="filterByCompany('Wipro')">
+                    <strong>Wipro</strong>
+                    <div style="font-size: 0.8rem; color: #636e72; margin-top:5px;">320+ Openings</div>
+                </div>
+                <div class="company-item" onclick="filterByCompany('Deloitte')">
+                    <strong>Deloitte</strong>
+                    <div style="font-size: 0.8rem; color: #636e72; margin-top:5px;">200+ Openings</div>
+                </div>
+                <div class="company-item" onclick="filterByCompany('TechNova')">
+                    <strong>TechNova</strong>
+                    <div style="font-size: 0.8rem; color: #636e72; margin-top:5px;">12 Openings</div>
+                </div>
+                <div class="company-item" onclick="filterByCompany('Amazon')">
+                    <strong>Amazon</strong>
+                    <div style="font-size: 0.8rem; color: #636e72; margin-top:5px;">1,100+ Openings</div>
+                </div>
+            </div>
+            <button onclick="closeModal('companyModal')" style="background:none; border:none; color:#ff7675; cursor:pointer; margin-top:20px; width:100%; font-weight:bold;">Close</button>
+        </div>
+    </div>
+
+    <div id="loginModal" class="modal-overlay">
+        <div class="modal-content">
+            <h3>Welcome Back</h3>
+            <form id="loginForm">
+                <input type="email" id="loginEmail" placeholder="Email Address" required style="width:100%; padding:10px; margin-bottom:10px; box-sizing: border-box;">
+                <input type="password" placeholder="Password" required style="width:100%; padding:10px; margin-bottom:10px; box-sizing: border-box;">
+                <button type="submit" class="submit-btn">Login</button>
+            </form>
+            <p style="text-align: center; font-size: 0.8rem; margin-top: 15px;">
+                Don't have an account? <span class="switch-link" onclick="switchModal('loginModal', 'signupModal')">Sign up</span>
+            </p>
+            <button onclick="closeModal('loginModal')" style="background:none; border:none; color:#ff7675; cursor:pointer; width:100%;">Close</button>
+        </div>
+    </div>
+
+    <div id="signupModal" class="modal-overlay">
+        <div class="modal-content">
+            <h3>Create Account</h3>
+            <form id="signupForm">
+                <input type="text" placeholder="Full Name" required style="width:100%; padding:10px; margin-bottom:10px; box-sizing: border-box;">
+                <input type="email" id="signupEmail" placeholder="Email Address" required style="width:100%; padding:10px; margin-bottom:10px; box-sizing: border-box;">
+                <input type="password" placeholder="Password" required style="width:100%; padding:10px; margin-bottom:10px; box-sizing: border-box;">
+                <button type="submit" class="submit-btn">Sign Up</button>
+            </form>
+            <p style="text-align: center; font-size: 0.8rem; margin-top: 15px;">
+                Already have an account? <span class="switch-link" onclick="switchModal('signupModal', 'loginModal')">Login</span>
+            </p>
+            <button onclick="closeModal('signupModal')" style="background:none; border:none; color:#ff7675; cursor:pointer; width:100%;">Close</button>
+        </div>
+    </div>
+
+    <div id="applyModal" class="modal-overlay">
+        <div class="modal-content">
+            <h3 id="modalJobTitle">Apply Now</h3>
+            <p id="modalJobId" style="color:#636e72; font-size:0.9rem; margin-bottom:20px;"></p>
+            <form id="applicationForm">
+                <input type="text" placeholder="Full Name" required style="width:100%; padding:10px; margin-bottom:10px; box-sizing: border-box;">
+                <input type="email" placeholder="Email Address" required style="width:100%; padding:10px; margin-bottom:10px; box-sizing: border-box;">
+                <label style="font-size: 0.8rem; color:#636e72;">Upload Resume (PDF)</label><br>
+                <input type="file" accept=".pdf" required style="margin-bottom:15px; margin-top:5px;">
+                <button type="submit" class="submit-btn">Submit Application</button>
+            </form>
+            <button onclick="closeModal('applyModal')" style="background:none; border:none; color:#ff7675; cursor:pointer; margin-top:10px; width:100%;">Cancel</button>
+        </div>
+    </div>
+
+    <script>
+        const jobCards = document.querySelectorAll('.job-card');
+        const searchInput = document.getElementById('jobSearchInput');
+        const noResults = document.getElementById('noResults');
+        const browseSection = document.getElementById('browseSection');
+        const memberSpan = document.getElementById('memberCount');
+        
+        let userEmails = JSON.parse(localStorage.getItem('registeredEmails')) || [];
+        let currentMembers = 1240 + userEmails.length;
+        
+        function updateUI() {
+            memberSpan.innerText = currentMembers.toLocaleString();
+            const list = document.getElementById('emailList');
+            if (userEmails.length > 0) {
+                list.innerHTML = userEmails.map(email => `<li>${email}</li>`).join('');
+            } else {
+                list.innerHTML = '<li style="color: #636e72; font-style: italic;">No new registrations yet.</li>';
+            }
+        }
+
+        function saveUserEmail(email) {
+            if (!userEmails.includes(email)) {
+                userEmails.push(email);
+                localStorage.setItem('registeredEmails', JSON.stringify(userEmails));
+                currentMembers++;
+                updateUI();
+            }
+        }
+
+        function toggleAdminPanel() {
+            const panel = document.getElementById('adminPanel');
+            panel.style.display = panel.style.display === 'block' ? 'none' : 'block';
+        }
+
+        function clearDatabase() {
+            if(confirm("Clear all recorded emails?")) {
+                localStorage.removeItem('registeredEmails');
+                userEmails = [];
+                currentMembers = 1240;
+                updateUI();
+            }
+        }
+
+        updateUI();
+
+        function goHome() {
+            searchInput.value = '';
+            browseSection.style.display = 'none';
+            jobCards.forEach(card => card.style.display = 'flex');
+            noResults.style.display = 'none';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleBrowse() {
+            const isVisible = browseSection.style.display === 'block';
+            browseSection.style.display = isVisible ? 'none' : 'block';
+            if (!isVisible) {
+                window.scrollTo({ top: browseSection.offsetTop - 70, behavior: 'smooth' });
+            }
+        }
+
+        function performSearch() {
+            const query = searchInput.value.toLowerCase().trim();
+            let foundCount = 0;
+            jobCards.forEach(card => {
+                const text = card.innerText.toLowerCase();
+                if (text.includes(query)) {
+                    card.style.display = 'flex';
+                    foundCount++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+            noResults.style.display = foundCount > 0 ? 'none' : 'block';
+        }
+
+        function filterByCategory(categoryKeyword) {
+            searchInput.value = categoryKeyword;
+            performSearch();
+            window.scrollTo({ top: document.getElementById('jobListings').offsetTop - 120, behavior: 'smooth' });
+        }
+
+        function filterByCompany(companyName) {
+            closeModal('companyModal');
+            browseSection.style.display = 'none';
+            searchInput.value = companyName;
+            performSearch();
+            window.scrollTo({ top: document.getElementById('jobListings').offsetTop - 100, behavior: 'smooth' });
+        }
+
+        function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+        function switchModal(closeId, openId) { closeModal(closeId); openModal(openId); }
+
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal-overlay')) {
+                event.target.style.display = 'none';
+            }
+        }
+
+        document.getElementById('searchBtn').addEventListener('click', performSearch);
+        
+        function attachApplyListeners() {
+            document.querySelectorAll('.apply-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.getElementById('modalJobTitle').innerText = "Apply for " + this.dataset.jobTitle;
+                    document.getElementById('modalJobId').innerText = "Reference: " + this.dataset.jobId;
+                    openModal('applyModal');
+                });
+            });
+        }
+        attachApplyListeners();
+
+        document.getElementById('applicationForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            alert("Application sent successfully! Good luck.");
+            closeModal('applyModal');
+        });
+
+        document.getElementById('loginForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            saveUserEmail(email);
+            alert("Welcome back!");
+            closeModal('loginModal');
+        });
+
+        document.getElementById('signupForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('signupEmail').value;
+            saveUserEmail(email);
+            alert("Account created successfully!");
+            closeModal('signupModal');
+        });
+    </script>
+</body>
+</html>
